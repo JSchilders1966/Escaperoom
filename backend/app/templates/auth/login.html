@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl" class="h-full bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inloggen — Escape Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full flex items-center justify-center p-4">
+  <div class="w-full max-w-sm">
+    <!-- Logo / Icon -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-indigo-600 rounded-2xl shadow-lg mb-4">
+        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-white">Escape Room</h1>
+      <p class="text-indigo-300 mt-1">Beheerpaneel voor docenten</p>
+    </div>
+
+    <!-- Login card -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8">
+      <h2 class="text-xl font-semibold text-slate-800 mb-2">Welkom terug</h2>
+      <p class="text-slate-500 text-sm mb-6">Log in met je beheerdersaccount.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="mb-4 px-3 py-2.5 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200 flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('pages.login') }}">
+        <div class="mb-4">
+          <label for="username" class="block text-sm font-medium text-slate-700 mb-1">
+            Gebruikersnaam
+          </label>
+          <input type="text" id="username" name="username"
+                 placeholder="admin"
+                 required
+                 autofocus
+                 autocomplete="username"
+                 class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-slate-800
+                        focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        </div>
+
+        <div class="mb-6">
+          <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
+            Wachtwoord
+          </label>
+          <input type="password" id="password" name="password"
+                 placeholder="••••••••"
+                 required
+                 autocomplete="current-password"
+                 class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-slate-800
+                        focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        </div>
+
+        <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold
+                       px-4 py-2.5 rounded-xl transition-colors">
+          Inloggen
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

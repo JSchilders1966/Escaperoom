@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la /home/jeff/Development/Web/leervisie.nl/*/)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(npx --version)",
+      "Bash(python3 -m venv venv)",
+      "Bash(venv/bin/pip install flask flask-sqlalchemy flask-migrate flask-cors authlib flask-mail python-dotenv)",
+      "Bash(python3 -c \"import secrets; print\\(''FLASK_SECRET_KEY='' + secrets.token_hex\\(32\\)\\)\")",
+      "Bash(FLASK_APP=run.py venv/bin/flask db init)",
+      "Bash(venv/bin/pip install requests)",
+      "Bash(FLASK_APP=run.py venv/bin/flask db migrate -m \"initial schema\")",
+      "Bash(FLASK_APP=run.py venv/bin/flask db upgrade)",
+      "Bash(npm create vite@latest frontend -- --template react-ts)",
+      "Bash(venv/bin/python -c \"from app import create_app; from app.auth import init_oauth; app = create_app\\(\\); init_oauth\\(app\\); print\\(''App created OK''\\); ctx = app.app_context\\(\\); ctx.push\\(\\); from app.models import User, Room, Puzzle; print\\(''Models OK''\\)\")",
+      "Bash(venv/bin/python -c \":*)",
+      "Bash(FLASK_APP=run.py venv/bin/flask seed)",
+      "Bash(/home/jeff/Development/Web/Escaperoom/backend/.env.example:*)",
+      "Bash(FLASK_APP=run.py venv/bin/flask db migrate -m \"initial\")",
+      "Bash(/home/jeff/Development/Web/Escaperoom/backend/app/routes/play.py:*)",
+      "Bash(FLASK_APP=run.py venv/bin/python -c \"from app import create_app; app = create_app\\(\\); print\\(''App created OK''\\); print\\(''Routes:'', [r.rule for r in app.url_map.iter_rules\\(\\) if ''play'' in r.rule or ''admin'' in r.rule][:15]\\)\")",
+      "Bash(FLASK_APP=run.py venv/bin/python -c \"from app import create_app; app = create_app\\(\\); print\\([r.rule for r in app.url_map.iter_rules\\(\\) if ''play'' in r.rule]\\)\")",
+      "Bash(FLASK_APP=run.py venv/bin/python -c \":*)"
+    ]
+  }
+}

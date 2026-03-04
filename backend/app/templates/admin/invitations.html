@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Uitnodigingen — {{ room.title }}{% endblock %}
+
+{% block breadcrumb %}
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.dashboard') }}" class="text-indigo-200 hover:text-white text-sm">Rooms</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.room_detail', room_id=room.id) }}" class="text-indigo-200 hover:text-white text-sm">{{ room.title }}</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <span class="text-white text-sm font-medium">Uitnodigingen</span>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Uitnodigingen</h1>
+  <p class="text-slate-500 text-sm mt-1">Nodig leerlingen uit voor <strong>{{ room.title }}</strong></p>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+
+  <!-- Uitnodigingen versturen -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6"
+       x-data="{
+         emailText: '',
+         loading: false,
+         result: null,
+         async sendInvitations() {
+           const emails = this.emailText
+             .split(/[\n,;]+/)
+             .map(e => e.trim())
+             .filter(e => e.includes('@'));
+           if (!emails.length) {
+             alert('Voer minimaal één geldig e-mailadres in.');
+             return;
+           }
+           this.loading = true;
+           this.result = null;
+           try {
+             const res = await fetch('/api/admin/rooms/{{ room.id }}/invitations', {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               credentials: 'include',
+               body: JSON.stringify({ emails })
+             });
+             this.result = await res.json();
+             if (res.ok) {
+               this.emailText = '';
+               // Refresh the page to show new invitations
+               setTimeout(() => window.location.reload(), 1500);
+             }
+           } catch(e) {
+             this.result = { error: 'Verbindingsfout. Probeer opnieuw.' };
+           } finally {
+             this.loading = false;
+           }
+         }
+       }">
+
+    <h2 class="text-lg font-semibold text-slate-800 mb-1">Nieuwe uitnodigingen versturen</h2>
+    <p class="text-slate-500 text-sm mb-4">Voer één of meerdere e-mailadressen in. Elke leerling ontvangt een unieke link.</p>
+
+    {% if not room.is_published %}
+    <div class="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5 mb-4 text-sm text-amber-800">
+      <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+      <span>Deze room is nog niet gepubliceerd. Leerlingen kunnen de escape room niet starten totdat je de room publiceert.</span>
+    </div>
+    {% endif %}
+
+    <textarea x-model="emailText"
+              rows="5"
+              placeholder="jan@school.nl&#10;marie@school.nl&#10;of: jan@school.nl, marie@school.nl"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none text-sm font-mono mb-3"></textarea>
+
+    <!-- Resultaat feedback -->
+    <div x-show="result" x-transition class="mb-3">
+      <div x-show="result && result.sent && result.sent.length > 0"
+           class="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800">
+        <span x-text="`✓ ${result && result.sent ? result.sent.length : 0} uitnodiging(en) verstuurd`"></span>
+      </div>
+      <div x-show="result && result.failed && result.failed.length > 0"
+           class="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm text-red-800 mt-1">
+        <span x-text="`✗ ${result && result.failed ? result.failed.length : 0} mislukt`"></span>
+      </div>
+      <div x-show="result && result.error"
+           class="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm text-red-800">
+        <span x-text="result && result.error"></span>
+      </div>
+    </div>
+
+    <button @click="sendInvitations()"
+            :disabled="loading || !emailText.trim()"
+            :class="(loading || !emailText.trim()) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-indigo-700'"
+            class="w-full bg-indigo-600 text-white font-medium px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+      <svg x-show="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+      </svg>
+      <svg x-show="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+      </svg>
+      <span x-text="loading ? 'Versturen...' : 'Uitnodigingen versturen'"></span>
+    </button>
+  </div>
+
+  <!-- Verstuurde uitnodigingen -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <h2 class="text-lg font-semibold text-slate-800 mb-4">
+      Verstuurde uitnodigingen
+      <span class="text-sm font-normal text-slate-400 ml-1">({{ invitations|length }})</span>
+    </h2>
+
+    {% if invitations %}
+    <div class="space-y-2 max-h-96 overflow-y-auto">
+      {% for inv in invitations %}
+      <div class="flex items-center gap-3 py-2 border-b border-slate-100 last:border-0">
+        <!-- Status indicator -->
+        {% if inv.status == 'completed' %}
+          <span class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" title="Voltooid"></span>
+        {% elif inv.status == 'opened' %}
+          <span class="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0" title="Geopend"></span>
+        {% else %}
+          <span class="w-2 h-2 rounded-full bg-slate-300 flex-shrink-0" title="Nog niet geopend"></span>
+        {% endif %}
+
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-slate-700 truncate">{{ inv.email }}</p>
+          {% if inv.player_name %}
+            <p class="text-xs text-slate-400">{{ inv.player_name }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Status badge -->
+        {% if inv.status == 'completed' %}
+          <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full flex-shrink-0">Klaar</span>
+        {% elif inv.status == 'opened' %}
+          <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex-shrink-0">Bezig</span>
+        {% else %}
+          <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full flex-shrink-0">Verstuurd</span>
+        {% endif %}
+
+        <!-- Copy link button -->
+        <button onclick="copyLink('{{ inv.token }}')"
+                class="p-1 text-slate-400 hover:text-indigo-600 rounded transition-colors flex-shrink-0" title="Link kopiëren">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-400 text-sm text-center py-8">Nog geen uitnodigingen verstuurd.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyLink(token) {
+  const url = `${window.location.origin}/play/${token}`;
+  navigator.clipboard.writeText(url).then(() => {
+    alert('Link gekopieerd: ' + url);
+  });
+}
+</script>
+{% endblock %}

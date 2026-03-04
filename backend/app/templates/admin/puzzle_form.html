@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Puzzel bewerken' if puzzle else 'Nieuwe puzzel' }}{% endblock %}
+
+{% block breadcrumb %}
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.dashboard') }}" class="text-indigo-200 hover:text-white text-sm">Rooms</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.room_detail', room_id=room.id) }}" class="text-indigo-200 hover:text-white text-sm">{{ room.title }}</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <span class="text-white text-sm font-medium">{{ 'Puzzel bewerken' if puzzle else 'Nieuwe puzzel' }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold text-slate-800 mb-6">
+    {{ 'Puzzel bewerken' if puzzle else 'Nieuwe puzzel toevoegen' }}
+  </h1>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <form method="POST"
+          x-data="{
+            puzzleType: '{{ puzzle.puzzle_type if puzzle else 'text' }}',
+            mediaUrl: '{{ puzzle.media_url if puzzle and puzzle.media_url else '' }}',
+            mediaType: '{{ puzzle.media_type if puzzle and puzzle.media_type else '' }}',
+            uploading: false,
+            uploadError: '',
+            async uploadFile(event) {
+              const file = event.target.files[0];
+              if (!file) return;
+              this.uploading = true;
+              this.uploadError = '';
+              const formData = new FormData();
+              formData.append('file', file);
+              try {
+                const res = await fetch('/api/admin/upload', {
+                  method: 'POST',
+                  credentials: 'include',
+                  body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  this.mediaUrl = data.url;
+                  this.mediaType = data.media_type;
+                } else {
+                  this.uploadError = data.error || 'Upload mislukt';
+                }
+              } catch(e) {
+                this.uploadError = 'Verbindingsfout bij uploaden';
+              } finally {
+                this.uploading = false;
+              }
+            }
+          }">
+
+      <!-- Puzzeltype -->
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-slate-700 mb-2">Type puzzel</label>
+        <div class="flex gap-3">
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="puzzle_type" value="text" x-model="puzzleType" class="sr-only">
+            <div :class="puzzleType === 'text' ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+                 class="border-2 rounded-lg p-3 text-center transition-colors">
+              <svg class="w-6 h-6 mx-auto mb-1" :class="puzzleType === 'text' ? 'text-indigo-600' : 'text-slate-400'"
+                   fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span class="text-sm font-medium" :class="puzzleType === 'text' ? 'text-indigo-700' : 'text-slate-600'">
+                Tekst
+              </span>
+            </div>
+          </label>
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="puzzle_type" value="media" x-model="puzzleType" class="sr-only">
+            <div :class="puzzleType === 'media' ? 'border-purple-500 bg-purple-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+                 class="border-2 rounded-lg p-3 text-center transition-colors">
+              <svg class="w-6 h-6 mx-auto mb-1" :class="puzzleType === 'media' ? 'text-purple-600' : 'text-slate-400'"
+                   fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="text-sm font-medium" :class="puzzleType === 'media' ? 'text-purple-700' : 'text-slate-600'">
+                Afbeelding / Video
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Titel -->
+      <div class="mb-5">
+        <label for="title" class="block text-sm font-medium text-slate-700 mb-1">
+          Titel <span class="text-red-500">*</span>
+        </label>
+        <input type="text" id="title" name="title"
+               value="{{ puzzle.title if puzzle else '' }}"
+               placeholder="bv. Puzzel 1: De geheime code"
+               required
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <!-- Instructies -->
+      <div class="mb-5">
+        <label for="instructions" class="block text-sm font-medium text-slate-700 mb-1">
+          Opgave / Instructies
+        </label>
+        <textarea id="instructions" name="instructions" rows="4"
+                  placeholder="Beschrijf de puzzel. Wat moeten leerlingen doen of uitzoeken?"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y">{{ puzzle.instructions if puzzle else '' }}</textarea>
+      </div>
+
+      <!-- Media upload (alleen bij media type) -->
+      <div x-show="puzzleType === 'media'" x-transition class="mb-5">
+        <label class="block text-sm font-medium text-slate-700 mb-2">
+          Afbeelding of video uploaden
+        </label>
+
+        <!-- Huidige media preview -->
+        <div x-show="mediaUrl" class="mb-3 rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+          <template x-if="mediaType === 'image'">
+            <img :src="mediaUrl" alt="Voorbeeld" class="max-h-48 w-full object-contain p-2">
+          </template>
+          <template x-if="mediaType === 'video'">
+            <video :src="mediaUrl" controls class="max-h-48 w-full"></video>
+          </template>
+          <div class="px-3 py-1.5 text-xs text-slate-500 border-t border-slate-200 flex items-center justify-between">
+            <span x-text="mediaUrl"></span>
+            <button type="button" @click="mediaUrl=''; mediaType=''"
+                    class="text-red-500 hover:text-red-700 ml-2">Verwijderen</button>
+          </div>
+        </div>
+
+        <!-- Upload knop -->
+        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-colors"
+               :class="uploading ? 'opacity-50 pointer-events-none' : ''">
+          <div x-show="!uploading" class="text-center">
+            <svg class="w-8 h-8 text-slate-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <p class="text-sm text-slate-500">Klik om een bestand te kiezen</p>
+            <p class="text-xs text-slate-400 mt-0.5">Afbeelding (PNG, JPG, GIF) of video (MP4, WebM)</p>
+          </div>
+          <div x-show="uploading" class="text-center">
+            <svg class="w-6 h-6 text-indigo-500 mx-auto animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            <p class="text-sm text-slate-500 mt-1">Uploaden...</p>
+          </div>
+          <input type="file" accept="image/*,video/*" class="hidden" @change="uploadFile($event)">
+        </label>
+        <p x-show="uploadError" x-text="uploadError" class="text-red-600 text-sm mt-1"></p>
+
+        <!-- Verborgen velden voor de form submit -->
+        <input type="hidden" name="media_url" :value="mediaUrl">
+        <input type="hidden" name="media_type" :value="mediaType">
+      </div>
+
+      <!-- Antwoord -->
+      <div class="mb-5">
+        <label for="answer" class="block text-sm font-medium text-slate-700 mb-1">
+          Correct antwoord <span class="text-red-500">*</span>
+        </label>
+        <input type="text" id="answer" name="answer"
+               value="{{ puzzle.answer if puzzle else '' }}"
+               placeholder="Het exacte antwoord dat leerlingen moeten invoeren"
+               required
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <!-- Antwoordmodus -->
+      <div class="mb-5">
+        <label for="answer_mode" class="block text-sm font-medium text-slate-700 mb-1">
+          Controle methode
+        </label>
+        <select id="answer_mode" name="answer_mode"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+          <option value="exact" {{ 'selected' if not puzzle or puzzle.answer_mode == 'exact' }}>
+            Exact — moet precies overeenkomen (hoofdletterongevoelig)
+          </option>
+          <option value="contains" {{ 'selected' if puzzle and puzzle.answer_mode == 'contains' }}>
+            Bevat — antwoord moet de tekst bevatten
+          </option>
+          <option value="regex" {{ 'selected' if puzzle and puzzle.answer_mode == 'regex' }}>
+            Regex — reguliere expressie voor geavanceerde matching
+          </option>
+        </select>
+      </div>
+
+      <!-- Hint -->
+      <div class="mb-6">
+        <label for="hint" class="block text-sm font-medium text-slate-700 mb-1">
+          Hint <span class="text-slate-400 font-normal">(optioneel)</span>
+        </label>
+        <input type="text" id="hint" name="hint"
+               value="{{ puzzle.hint if puzzle and puzzle.hint else '' }}"
+               placeholder="Toon een hint na een fout antwoord"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <!-- Knoppen -->
+      <div class="flex gap-3 pt-4 border-t border-slate-100">
+        <button type="submit"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg transition-colors">
+          {{ 'Opslaan' if puzzle else 'Puzzel toevoegen' }}
+        </button>
+        <a href="{{ url_for('pages.room_detail', room_id=room.id) }}"
+           class="bg-white hover:bg-slate-50 text-slate-700 font-medium px-5 py-2 rounded-lg border border-slate-300 transition-colors">
+          Annuleren
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

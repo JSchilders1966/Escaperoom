@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Voortgang — {{ room.title }}{% endblock %}
+
+{% block breadcrumb %}
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.dashboard') }}" class="text-indigo-200 hover:text-white text-sm">Rooms</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.room_detail', room_id=room.id) }}" class="text-indigo-200 hover:text-white text-sm">{{ room.title }}</a>
+  <span class="text-indigo-400 mx-2">/</span>
+  <span class="text-white text-sm font-medium">Voortgang</span>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Leerlingvoortgang</h1>
+      <p class="text-slate-500 text-sm mt-1">{{ room.title }} — {{ sessions_data|length }} sessie{{ 's' if sessions_data|length != 1 }}</p>
+    </div>
+    <button onclick="window.location.reload()"
+            class="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 px-3 py-2 rounded-lg transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+      </svg>
+      Vernieuwen
+    </button>
+  </div>
+</div>
+
+{% if sessions_data %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="bg-slate-50 border-b border-slate-200">
+        <th class="text-left px-4 py-3 font-semibold text-slate-600">Naam</th>
+        <th class="text-center px-4 py-3 font-semibold text-slate-600">Voortgang</th>
+        <th class="text-center px-4 py-3 font-semibold text-slate-600 hidden md:table-cell">Pogingen</th>
+        <th class="text-left px-4 py-3 font-semibold text-slate-600 hidden lg:table-cell">Tijd</th>
+        <th class="text-center px-4 py-3 font-semibold text-slate-600">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for item in sessions_data %}
+      {% set s = item.session %}
+      <tr class="hover:bg-slate-50 transition-colors">
+        <td class="px-4 py-3 font-medium text-slate-800">{{ s.player_name }}</td>
+        <td class="px-4 py-3">
+          <div class="flex items-center justify-center gap-2">
+            <div class="w-24 bg-slate-200 rounded-full h-2">
+              {% set pct = (item.puzzles_solved / total_puzzles * 100) | int if total_puzzles > 0 else 0 %}
+              <div class="h-2 rounded-full transition-all
+                {% if pct == 100 %}bg-green-500{% elif pct > 0 %}bg-indigo-500{% else %}bg-slate-300{% endif %}"
+                   style="width: {{ pct }}%">
+              </div>
+            </div>
+            <span class="text-xs text-slate-500 whitespace-nowrap">{{ item.puzzles_solved }}/{{ total_puzzles }}</span>
+          </div>
+        </td>
+        <td class="px-4 py-3 text-center text-slate-500 hidden md:table-cell">{{ item.total_attempts }}</td>
+        <td class="px-4 py-3 text-slate-500 hidden lg:table-cell">
+          {% if s.elapsed_seconds %}
+            {% set mins = (s.elapsed_seconds // 60) %}
+            {% set secs = (s.elapsed_seconds % 60) %}
+            {{ '%d:%02d' | format(mins, secs) }} min
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td class="px-4 py-3 text-center">
+          {% if s.completed_at %}
+            <span class="inline-flex items-center text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+              Klaar
+            </span>
+          {% elif s.current_puzzle_index > 0 %}
+            <span class="inline-flex items-center text-xs font-medium bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+              Bezig
+            </span>
+          {% else %}
+            <span class="inline-flex items-center text-xs font-medium bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+              Gestart
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-16 bg-white rounded-xl border border-slate-200 shadow-sm">
+  <svg class="w-10 h-10 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+  </svg>
+  <h3 class="text-lg font-semibold text-slate-700 mb-1">Nog geen sessies</h3>
+  <p class="text-slate-500 mb-4">Er zijn nog geen leerlingen begonnen. Deel de leerlinglink om te starten.</p>
+  <a href="{{ url_for('pages.room_detail', room_id=room.id) }}"
+     class="text-indigo-600 hover:text-indigo-800 text-sm font-medium hover:underline">
+    Naar de room →
+  </a>
+</div>
+{% endif %}
+{% endblock %}

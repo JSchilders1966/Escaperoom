@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nl" class="h-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ room.title }} — Escape Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body class="h-full flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+
+    <!-- Lock icon -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-indigo-600 rounded-2xl shadow-lg mb-4 relative">
+        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-white">{{ room.title }}</h1>
+      {% if room.description %}
+        <p class="text-indigo-300 mt-2 text-sm leading-relaxed">{{ room.description }}</p>
+      {% endif %}
+      {% if room.timer_enabled and room.timer_minutes %}
+        <div class="inline-flex items-center gap-1.5 mt-3 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-medium">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Tijdslimiet: {{ room.timer_minutes }} minuten
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Name entry card -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8">
+      <h2 class="text-xl font-semibold text-slate-800 mb-1">Klaar om te beginnen?</h2>
+      <p class="text-slate-500 text-sm mb-6">Vul je naam in en start de escape room.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="mb-4 px-3 py-2 rounded-lg text-sm
+            {% if category == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-blue-50 text-blue-700{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('pages.play_start', room_id=room.id) }}">
+        <div class="mb-4">
+          <label for="player_name" class="block text-sm font-medium text-slate-700 mb-1">Jouw naam</label>
+          <input type="text" id="player_name" name="player_name"
+                 placeholder="bv. Marie de Vries"
+                 required
+                 autofocus
+                 class="w-full border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-lg">
+        </div>
+        <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-3 rounded-xl transition-colors text-lg">
+          Start de escape room 🔓
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Room bewerken' if room else 'Nieuwe room' }}{% endblock %}
+
+{% block breadcrumb %}
+  <span class="text-indigo-400 mx-2">/</span>
+  <a href="{{ url_for('pages.dashboard') }}" class="text-indigo-200 hover:text-white text-sm">Rooms</a>
+  {% if room %}
+    <span class="text-indigo-400 mx-2">/</span>
+    <a href="{{ url_for('pages.room_detail', room_id=room.id) }}" class="text-indigo-200 hover:text-white text-sm">{{ room.title }}</a>
+  {% endif %}
+  <span class="text-indigo-400 mx-2">/</span>
+  <span class="text-indigo-200 text-sm">{{ 'Bewerken' if room else 'Nieuw' }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold text-slate-800 mb-6">
+    {{ 'Room bewerken' if room else 'Nieuwe escape room aanmaken' }}
+  </h1>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <form method="POST"
+          x-data="{
+            timerEnabled: {{ 'true' if room and room.timer_enabled else 'false' }},
+            isPublished: {{ 'true' if room and room.is_published else 'false' }}
+          }">
+
+      <!-- Titel -->
+      <div class="mb-5">
+        <label for="title" class="block text-sm font-medium text-slate-700 mb-1">Titel <span class="text-red-500">*</span></label>
+        <input type="text" id="title" name="title"
+               value="{{ room.title if room else '' }}"
+               placeholder="bv. De verdwenen professor"
+               required
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      </div>
+
+      <!-- Omschrijving -->
+      <div class="mb-5">
+        <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Omschrijving</label>
+        <textarea id="description" name="description" rows="3"
+                  placeholder="Vertel de leerlingen waar het verhaal over gaat..."
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none">{{ room.description if room else '' }}</textarea>
+      </div>
+
+      <!-- Timer -->
+      <div class="mb-5 p-4 bg-slate-50 rounded-lg border border-slate-200">
+        <div class="flex items-center gap-3 mb-3">
+          <button type="button"
+                  @click="timerEnabled = !timerEnabled"
+                  :class="timerEnabled ? 'bg-indigo-600' : 'bg-slate-300'"
+                  class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <span :class="timerEnabled ? 'translate-x-5' : 'translate-x-0'"
+                  class="inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200"></span>
+          </button>
+          <input type="hidden" name="timer_enabled" :value="timerEnabled ? 'on' : ''">
+          <span class="text-sm font-medium text-slate-700">Tijdslimiet inschakelen</span>
+        </div>
+        <div x-show="timerEnabled" x-transition class="flex items-center gap-2">
+          <input type="number" name="timer_minutes" id="timer_minutes"
+                 value="{{ room.timer_minutes if room and room.timer_minutes else '30' }}"
+                 min="1" max="180"
+                 class="w-24 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+          <label for="timer_minutes" class="text-sm text-slate-600">minuten</label>
+        </div>
+      </div>
+
+      <!-- Gepubliceerd -->
+      <div class="mb-6 flex items-center gap-3">
+        <button type="button"
+                @click="isPublished = !isPublished"
+                :class="isPublished ? 'bg-green-500' : 'bg-slate-300'"
+                class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+          <span :class="isPublished ? 'translate-x-5' : 'translate-x-0'"
+                class="inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200"></span>
+        </button>
+        <input type="hidden" name="is_published" :value="isPublished ? 'on' : ''">
+        <div>
+          <span class="text-sm font-medium text-slate-700">Room publiceren</span>
+          <p class="text-xs text-slate-500">Leerlingen kunnen alleen spelen als de room gepubliceerd is.</p>
+        </div>
+      </div>
+
+      <!-- Knoppen -->
+      <div class="flex gap-3 pt-4 border-t border-slate-100">
+        <button type="submit"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg transition-colors">
+          {{ 'Opslaan' if room else 'Aanmaken' }}
+        </button>
+        {% if room %}
+          <a href="{{ url_for('pages.room_detail', room_id=room.id) }}"
+             class="bg-white hover:bg-slate-50 text-slate-700 font-medium px-5 py-2 rounded-lg border border-slate-300 transition-colors">
+            Annuleren
+          </a>
+          <div class="flex-1"></div>
+          <form method="POST" action="{{ url_for('pages.room_delete', room_id=room.id) }}"
+                onsubmit="return confirm('Weet je zeker dat je deze escape room wilt verwijderen? Dit kan niet ongedaan worden gemaakt.')">
+            <button type="submit"
+                    class="text-red-600 hover:text-red-800 hover:bg-red-50 font-medium px-4 py-2 rounded-lg transition-colors text-sm border border-red-200">
+              Room verwijderen
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('pages.dashboard') }}"
+             class="bg-white hover:bg-slate-50 text-slate-700 font-medium px-5 py-2 rounded-lg border border-slate-300 transition-colors">
+            Annuleren
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="nl" class="h-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klaar! — {{ room.title }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full flex items-center justify-center p-4">
+  <div class="w-full max-w-md text-center">
+
+    {% if timed_out %}
+    <!-- Time out screen -->
+    <div class="inline-flex items-center justify-center w-24 h-24 bg-red-600 rounded-full shadow-lg mb-6">
+      <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+    <h1 class="text-4xl font-bold text-white mb-2">Tijd om!</h1>
+    <p class="text-red-300 text-lg mb-6">De tijd is helaas verlopen.</p>
+
+    {% elif puzzles_solved == total_puzzles %}
+    <!-- Success screen -->
+    <div class="inline-flex items-center justify-center w-24 h-24 bg-green-500 rounded-full shadow-lg mb-6 animate-bounce">
+      <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+      </svg>
+    </div>
+    <h1 class="text-4xl font-bold text-white mb-2">Gefeliciteerd!</h1>
+    <p class="text-green-300 text-lg mb-6">Je hebt de escape room voltooid, {{ play_session.player_name }}!</p>
+
+    {% else %}
+    <!-- Partial completion -->
+    <div class="inline-flex items-center justify-center w-24 h-24 bg-indigo-600 rounded-full shadow-lg mb-6">
+      <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+    </div>
+    <h1 class="text-4xl font-bold text-white mb-2">Escape room afgerond</h1>
+    <p class="text-indigo-300 text-lg mb-6">Goed gedaan, {{ play_session.player_name }}!</p>
+    {% endif %}
+
+    <!-- Stats card -->
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-6 mb-6 text-left">
+      <h2 class="text-sm font-medium text-white/60 uppercase tracking-wide mb-4">Jouw resultaten</h2>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Puzzels opgelost</span>
+          <span class="font-bold text-white text-lg">{{ puzzles_solved }} / {{ total_puzzles }}</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Totaal pogingen</span>
+          <span class="font-bold text-white text-lg">{{ total_attempts }}</span>
+        </div>
+
+        {% if play_session.elapsed_seconds %}
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Tijd gebruikt</span>
+          {% set mins = (play_session.elapsed_seconds // 60) %}
+          {% set secs = (play_session.elapsed_seconds % 60) %}
+          <span class="font-bold text-white text-lg">{{ '%d:%02d' | format(mins, secs) }} min</span>
+        </div>
+        {% endif %}
+
+        <!-- Progress bar -->
+        <div class="pt-2">
+          <div class="flex justify-between text-xs text-white/50 mb-1">
+            <span>Voortgang</span>
+            <span>{{ (puzzles_solved / total_puzzles * 100) | int if total_puzzles > 0 else 0 }}%</span>
+          </div>
+          <div class="w-full bg-white/10 rounded-full h-2">
+            <div class="h-2 rounded-full bg-green-400"
+                 style="width: {{ (puzzles_solved / total_puzzles * 100) | int if total_puzzles > 0 else 0 }}%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-white/40 text-sm">
+      Je kunt dit venster sluiten.
+    </p>
+  </div>
+</body>
+</html>
